@@ -1,0 +1,6 @@
+{
+  "name": "십분 스터디 플래너",
+  "description": "따뜻한 스프링 노트 감성의 한글 10분 스터디 플래너. 과목별 색상 드래그 타임테이블, 날짜별 캘린더, 주간·월간 공부 시간 통계를 지원합니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

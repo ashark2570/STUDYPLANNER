@@ -1,3 +1,4 @@
+import { usePageDrag } from '../hooks/usePageDrag';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import {
@@ -9,6 +10,7 @@ import {
   TaskItem,
 } from '../types/planner';
 import {
+  addDays,
   formatDdayBadge,
   formatPaperDateParts,
   formatTotalTimeClock,
@@ -25,6 +27,7 @@ interface PlannerPageProps {
   subjects: Subject[];
   activeTool: ActiveTool;
   hasPrevPlan: boolean;
+  onDragDate: (dateKey: string) => void;
   onChangeDate: (dateKey: string) => void;
   onUpdateDday: (dday: DdaySettings) => void;
   onUpdateComment: (comment: string) => void;
@@ -60,6 +63,7 @@ export function PlannerPage({
   subjects,
   activeTool,
   hasPrevPlan,
+  onDragDate,
   onChangeDate,
   onUpdateDday,
   onUpdateComment,
@@ -130,8 +134,10 @@ export function PlannerPage({
   const activeTaskCount = day.tasks.filter((t) => t.text.trim().length > 0).length;
   const plannedHourCount = Object.keys(day.plannedHours ?? {}).length;
 
+  const pageDrag = usePageDrag(delta => onDragDate(addDays(dateKey, delta)), () => onDragDate(dateKey));
+
   return (
-    <div className="flex items-stretch">
+    <div {...pageDrag} className="flex items-stretch touch-pan-y touch-pinch-zoom select-none">
       {/* Left black twin-wire spiral ring binding */}
       <SpiralBinding />
 

@@ -1,3 +1,5 @@
+import { usePageDrag } from '../hooks/usePageDrag';
+import { turnPage } from '../utils/turnPage';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
@@ -185,8 +187,10 @@ export function StatsView({
     (s) => s.id === '__other__'
   );
 
+  const pageDrag = usePageDrag(handleShift, () => setAnchorDate(anchorDate));
+
   return (
-    <div className="flex items-stretch">
+    <div {...pageDrag} className="flex items-stretch touch-pan-y touch-pinch-zoom select-none">
       <SpiralBinding />
 
       <section className="paper-sheet flex-1 min-w-0 rounded-r-md rounded-l-[2px] border border-[#D7D1C6] pl-5 sm:pl-12 pr-5 sm:pr-8 py-6 sm:py-8">
@@ -199,7 +203,7 @@ export function StatsView({
             <div className="flex items-center rounded-md border border-[#CCC6BC] bg-[#EFEBE2] p-0.5">
               <button
                 type="button"
-                onClick={() => setPeriod('week')}
+                onClick={() => period !== 'week' && turnPage(false, () => setPeriod('week'))}
                 className={`px-3 py-1 text-xs font-medium rounded-[4px] transition-colors whitespace-nowrap cursor-pointer ${
                   period === 'week'
                     ? 'bg-[#FAF8F3] text-[#2C2A27] shadow-sm'
@@ -210,7 +214,7 @@ export function StatsView({
               </button>
               <button
                 type="button"
-                onClick={() => setPeriod('month')}
+                onClick={() => period !== 'month' && turnPage(true, () => setPeriod('month'))}
                 className={`px-3 py-1 text-xs font-medium rounded-[4px] transition-colors whitespace-nowrap cursor-pointer ${
                   period === 'month'
                     ? 'bg-[#FAF8F3] text-[#2C2A27] shadow-sm'
@@ -225,7 +229,7 @@ export function StatsView({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => handleShift(-1)}
+              onClick={() => turnPage(false, () => handleShift(-1))}
               aria-label="이전 기간"
               className="flex h-8 w-8 items-center justify-center rounded-md border border-[#CCC6BC] bg-white/70 text-[#2C2A27] hover:bg-[#F1EDE4] cursor-pointer"
             >
@@ -236,7 +240,7 @@ export function StatsView({
             </span>
             <button
               type="button"
-              onClick={() => handleShift(1)}
+              onClick={() => turnPage(true, () => handleShift(1))}
               aria-label="다음 기간"
               className="flex h-8 w-8 items-center justify-center rounded-md border border-[#CCC6BC] bg-white/70 text-[#2C2A27] hover:bg-[#F1EDE4] cursor-pointer"
             >

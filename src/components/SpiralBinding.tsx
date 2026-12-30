@@ -4,7 +4,7 @@ export function SpiralBinding() {
   return (
     <div
       aria-hidden="true"
-      className="no-print pointer-events-none relative hidden sm:flex flex-col justify-between py-7 w-10 md:w-12 shrink-0 select-none z-10 -mr-5 md:-mr-6"
+      className="spiral-binding no-print pointer-events-none relative hidden sm:flex flex-col justify-between py-7 w-10 md:w-12 shrink-0 select-none z-10 -mr-5 md:-mr-6"
     >
       {Array.from({ length: RING_COUNT }).map((_, index) => (
         <div key={index} className="relative h-9 flex items-center">

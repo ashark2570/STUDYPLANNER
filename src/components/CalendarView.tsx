@@ -1,3 +1,5 @@
+import { usePageDrag } from '../hooks/usePageDrag';
+import { turnPage } from '../utils/turnPage';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DayEntry, DdaySettings, Subject } from '../types/planner';
@@ -67,11 +69,16 @@ export function CalendarView({
 
   const goTodayMonth = () => {
     const now = new Date();
-    setCursor({ year: now.getFullYear(), monthIndex: now.getMonth() });
+    const year = now.getFullYear();
+    const monthIndex = now.getMonth();
+    const delta = (year - cursor.year) * 12 + monthIndex - cursor.monthIndex;
+    if (delta) turnPage(delta > 0, () => setCursor({ year, monthIndex }));
   };
 
+  const pageDrag = usePageDrag(delta => setCursor(addMonths(cursor.year, cursor.monthIndex, delta)), () => setCursor(cursor));
+
   return (
-    <div className="flex items-stretch">
+    <div {...pageDrag} className="flex items-stretch touch-pan-y touch-pinch-zoom select-none">
       <SpiralBinding />
 
       <section className="paper-sheet flex-1 min-w-0 rounded-r-md rounded-l-[2px] border border-[#D7D1C6] pl-5 sm:pl-12 pr-5 sm:pr-8 py-6 sm:py-8">
@@ -81,7 +88,7 @@ export function CalendarView({
             <button
               type="button"
               onClick={() =>
-                setCursor((c) => addMonths(c.year, c.monthIndex, -1))
+                turnPage(false, () => setCursor((c) => addMonths(c.year, c.monthIndex, -1)))
               }
               aria-label="이전 달"
               className="flex h-9 w-9 items-center justify-center rounded-md border border-[#CCC6BC] bg-white/70 text-[#2C2A27] hover:bg-[#F1EDE4] cursor-pointer"
@@ -94,7 +101,7 @@ export function CalendarView({
             <button
               type="button"
               onClick={() =>
-                setCursor((c) => addMonths(c.year, c.monthIndex, 1))
+                turnPage(true, () => setCursor((c) => addMonths(c.year, c.monthIndex, 1)))
               }
               aria-label="다음 달"
               className="flex h-9 w-9 items-center justify-center rounded-md border border-[#CCC6BC] bg-white/70 text-[#2C2A27] hover:bg-[#F1EDE4] cursor-pointer"

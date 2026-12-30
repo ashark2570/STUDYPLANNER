@@ -1,3 +1,4 @@
+import { turnPage } from './utils/turnPage';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActiveTool,
@@ -29,6 +30,14 @@ export default function App() {
   const [store, setStore] = useState<PlannerStore>(() => loadStore());
   const [selectedDate, setSelectedDate] = useState<string>(todayKey);
   const [view, setView] = useState<ViewMode>('planner');
+  const changeView = (next: ViewMode) => {
+    const order = ['planner', 'calendar', 'stats'];
+    if (next !== view) turnPage(order.indexOf(next) > order.indexOf(view), () => setView(next));
+  };
+  const changeDate = (next: string) => {
+    if (next !== selectedDate) turnPage(next > selectedDate, () => setSelectedDate(next));
+  };
+
   const [activeTool, setActiveTool] = useState<ActiveTool>(() => {
     const initial = loadStore();
     return initial.subjects[0]
@@ -241,7 +250,7 @@ export default function App() {
     <div className="desk-surface min-h-screen flex flex-col">
       <TopBar
         view={view}
-        onChangeView={setView}
+        onChangeView={changeView}
         onOpenBackup={() => setBackupOpen(true)}
       />
 
@@ -253,9 +262,9 @@ export default function App() {
               todayKey={todayKey}
               subjects={store.subjects}
               activeTool={activeTool}
-              onPrevDay={() => setSelectedDate((d) => addDays(d, -1))}
-              onNextDay={() => setSelectedDate((d) => addDays(d, 1))}
-              onGoToday={() => setSelectedDate(todayKey)}
+              onPrevDay={() => turnPage(false, () => setSelectedDate((d) => addDays(d, -1)))}
+              onNextDay={() => turnPage(true, () => setSelectedDate((d) => addDays(d, 1)))}
+              onGoToday={() => changeDate(todayKey)}
               onSelectTool={setActiveTool}
               onAddSubject={handleAddSubject}
               onUpdateSubject={handleUpdateSubject}
@@ -269,7 +278,8 @@ export default function App() {
               subjects={store.subjects}
               activeTool={activeTool}
               hasPrevPlan={hasPrevPlan}
-              onChangeDate={setSelectedDate}
+              onDragDate={setSelectedDate}
+              onChangeDate={changeDate}
               onUpdateDday={handleUpdateDday}
               onUpdateComment={handleUpdateComment}
               onUpdateSharedMemo={handleUpdateSharedMemo}
@@ -288,10 +298,10 @@ export default function App() {
             days={store.days}
             subjects={store.subjects}
             dday={store.dday}
-            onSelectDate={(dateKey) => {
+            onSelectDate={(dateKey) => turnPage(false, () => {
               setSelectedDate(dateKey);
               setView('planner');
-            }}
+            })}
           />
         )}
 
@@ -300,7 +310,7 @@ export default function App() {
             selectedDate={selectedDate}
             days={store.days}
             subjects={store.subjects}
-            onGoToPlanner={() => setView('planner')}
+            onGoToPlanner={() => changeView('planner')}
           />
         )}
       </main>

@@ -119,6 +119,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: ['workspace-erzequal-306ba3a159e17104.v0.build'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
